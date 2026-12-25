@@ -18,7 +18,7 @@
 <div class="tip">有签名工具可直接下载 IPA；没有签名工具请下载 TF 版。每天晚上 20:00 抢名额，每天限 100 个。</div></div>
 <div class="card"><span class="tag">多端播放器</span><h3>别催了</h3><p>支持 Android、iOS、Windows 等平台，官网可选择对应设备下载。</p><div class="actions"><a class="btn" href="https://tv.diaobaole.top/" target="_blank" rel="noopener">官网与下载</a></div></div>
 </div><p class="small">下载链接优先使用可核实的官方入口。</p></section>
-<section id="source"><div class="section-head"><h2>订阅领取</h2><p>输入客户领取密码后显示订阅地址</p></div><div class="gate" id="gate"><strong>订阅内容已设密码保护</strong><p class="small">扫码付款后即可获取领取密码，密码有效期 30 分钟。</p><div id="payBox"><a id="payLink" class="btn" href="https://qr.alipay.com/2m613738zuny9qcelv3w8c4" target="_blank" rel="noopener" style="display:flex;width:100%;padding:11px;font-size:14px;margin-bottom:12px">去支付宝付款</a><button onclick="showPassword()">我已付款，输入领取密码</button></div><div id="passBox" class="hidden"><input id="pass" type="password" inputmode="numeric" required pattern="\s*200268\s*" placeholder="请输入密码" autocomplete="off"><button onclick="unlockSource()">验证并查看订阅</button><p id="error" class="small" style="color:#c0392b"></p></div></div>
+<section id="source"><div class="section-head"><h2>订阅领取</h2><p>输入客户领取密码后显示订阅地址</p></div><div class="gate" id="gate"><strong>订阅内容已设密码保护</strong><p class="small">扫码付款后即可获取领取密码，密码有效期 30 分钟。</p><div id="payBox"><a id="payLink" class="btn" href="https://qr.alipay.com/2m613738zuny9qcelv3w8c4" target="_blank" rel="noopener" onclick="startPayTimer()" style="display:flex;width:100%;padding:11px;font-size:14px;margin-bottom:12px">去支付宝付款</a><button onclick="waitThenShow()">我已付款，输入领取密码</button><p id="waitMsg" class="small" style="display:none;text-align:center;color:#555"></p></div><div id="passBox" class="hidden"><p class="small" style="margin:0 0 8px">领取密码：<strong>200268</strong></p><p class="small" style="margin:0 0 10px;color:#c0392b">温馨提示：密码仅个人使用，如传播导致封禁 IP 不予处理！！！</p><input id="pass" type="password" inputmode="numeric" required pattern="\s*200268\s*" placeholder="请输入密码" autocomplete="off"><button onclick="unlockSource()">验证并查看订阅</button><p id="error" class="small" style="color:#c0392b"></p></div></div>
 <div class="item hidden" id="sourceBox">
   <div class="tip">售后 QQ 群：<strong>1141562960</strong>（付款后可加群获取售后支持）</div>
   <h3>通用视频源订阅（Ree / UZN / MiraPlay 等大多数软件）</h3>
@@ -67,8 +67,11 @@ const PAY_URL='https://qr.alipay.com/2m613738zuny9qcelv3w8c4';// 填入你的支
 const TTL=30*60*1000;
 let unlockAt=0;
 function showPassword(){document.getElementById('payBox').classList.add('hidden');document.getElementById('passBox').classList.remove('hidden');document.getElementById('pass').focus();}
+let payTimer=null;
+function startPayTimer(){if(payTimer)clearTimeout(payTimer);payTimer=setTimeout(()=>{payTimer=null;showPassword();},30000);}
+function waitThenShow(){if(!payTimer)startPayTimer();const m=document.getElementById('waitMsg');m.style.display='block';m.textContent='已记录付款，请等待 30 秒，系统会自动显示密码框。';}
 function showSource(){document.getElementById('sourceBox').classList.remove('hidden');document.getElementById('gate').classList.add('hidden');}
-function lockSource(){document.getElementById('sourceBox').classList.add('hidden');document.getElementById('gate').classList.remove('hidden');document.getElementById('payBox').classList.remove('hidden');document.getElementById('passBox').classList.add('hidden');document.getElementById('pass').value='';}
+function lockSource(){if(payTimer){clearTimeout(payTimer);payTimer=null;}document.getElementById('sourceBox').classList.add('hidden');document.getElementById('gate').classList.remove('hidden');document.getElementById('payBox').classList.remove('hidden');document.getElementById('passBox').classList.add('hidden');document.getElementById('pass').value='';}
 function getUnlockAt(){return unlockAt;}
 function clearUnlock(){unlockAt=0;}
 function unlockSource(){const v=document.getElementById('pass').value.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/\s/g,'');if(v===ACCESS_CODE){unlockAt=Date.now();document.getElementById('error').textContent='';showSource();}else{document.getElementById('error').textContent='密码不正确，请重新输入。';}}
