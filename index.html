@@ -59,7 +59,7 @@
 <details><summary>播放失败或卡顿？</summary><p>换一个条目测试，切换网络后重试；若仅单个条目失败，可能是上游资源问题。</p></details>
 <details><summary>弹幕源失效了？</summary><p>弹幕源每月更换一次域名，失效后请联系群主获取最新地址。</p></details>
 </section>
-<section id="notice"><div class="section-head"><h2>公告与须知</h2><p>客户使用前请阅读</p></div><div class="item"><ul><li>请勿公开传播个人专属订阅地址。</li><li>请从本页列出的官方入口或可信渠道下载软件。</li><li>第三方软件、订阅源可能因版本、上游维护及网络环境变化而调整。</li><li>通用视频源仅限两台设备，超过限制将封禁 IP。</li><li>售后联系：暂未填写。</li></ul><p><strong>更新记录：</strong>增加 Ree、映匣、UZN 百度网盘下载入口；更新订阅地址与设备限制说明。</p></div></section></main>
+<section id="notice"><div class="section-head"><h2>公告与须知</h2><p>客户使用前请阅读</p></div><div class="item"><ul><li>请勿公开传播个人专属订阅地址。</li><li>请从本页列出的官方入口或可信渠道下载软件。</li><li>第三方软件、订阅源可能因版本、上游维护及网络环境变化而调整。</li><li>通用视频源仅限两台设备，超过限制将封禁 IP。</li><li>售后联系：付款后显示售后群号（在「订阅领取」区域查看）。</li></ul><p><strong>更新记录：</strong>增加 Ree、映匣、UZN 百度网盘下载入口；更新订阅地址与设备限制说明。</p></div></section></main>
 <footer><div class="wrap"><strong>软件服务中心</strong><br>客户自助资料与教程汇总页<br><span style="opacity:.7">本页面为独立客户说明页，不代表第三方软件官方页面。</span></div></footer>
 <script>
 const ACCESS_CODE='200268';
@@ -67,11 +67,11 @@ const PAY_URL='https://qr.alipay.com/2m613738zuny9qcelv3w8c4';// 填入你的支
 const TTL=30*60*1000;
 let unlockAt=0;
 function showPassword(){document.getElementById('payBox').classList.add('hidden');document.getElementById('passBox').classList.remove('hidden');document.getElementById('pass').focus();}
-let payTimer=null;
-function startPayTimer(){if(payTimer)clearTimeout(payTimer);payTimer=setTimeout(()=>{payTimer=null;showPassword();},30000);}
-function waitThenShow(){if(!payTimer)startPayTimer();const m=document.getElementById('waitMsg');m.style.display='block';m.textContent='已记录付款，请等待 30 秒，系统会自动显示密码框。';}
+let payStartAt=0,payCheckTimer=null;
+function startPayTimer(){if(!payStartAt)payStartAt=Date.now();}
+function waitThenShow(){const m=document.getElementById('waitMsg');clearTimeout(payCheckTimer);if(!payStartAt){m.style.display='block';m.textContent='请先点击「去支付宝付款」并完成付款，再点击已付款。';return;}const left=30000-(Date.now()-payStartAt);if(left<=0){m.style.display='none';showPassword();return;}m.style.display='block';m.textContent='已记录付款，请等待 '+Math.ceil(left/1000)+' 秒，系统会自动显示密码框。';payCheckTimer=setTimeout(waitThenShow,1000);}
 function showSource(){document.getElementById('sourceBox').classList.remove('hidden');document.getElementById('gate').classList.add('hidden');}
-function lockSource(){if(payTimer){clearTimeout(payTimer);payTimer=null;}document.getElementById('sourceBox').classList.add('hidden');document.getElementById('gate').classList.remove('hidden');document.getElementById('payBox').classList.remove('hidden');document.getElementById('passBox').classList.add('hidden');document.getElementById('pass').value='';}
+function lockSource(){payStartAt=0;clearTimeout(payCheckTimer);document.getElementById('waitMsg').style.display='none';document.getElementById('sourceBox').classList.add('hidden');document.getElementById('gate').classList.remove('hidden');document.getElementById('payBox').classList.remove('hidden');document.getElementById('passBox').classList.add('hidden');document.getElementById('pass').value='';}
 function getUnlockAt(){return unlockAt;}
 function clearUnlock(){unlockAt=0;}
 function unlockSource(){const v=document.getElementById('pass').value.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/\s/g,'');if(v===ACCESS_CODE){unlockAt=Date.now();document.getElementById('error').textContent='';showSource();}else{document.getElementById('error').textContent='密码不正确，请重新输入。';}}
