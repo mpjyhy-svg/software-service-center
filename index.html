@@ -20,30 +20,9 @@
 </div><p class="small">下载链接优先使用可核实的官方入口。</p></section>
 <section id="source"><div class="section-head"><h2>订阅领取</h2><p>输入客户领取密码后显示订阅地址</p></div><div class="gate" id="gate"><strong>订阅内容已设密码保护</strong><p class="small">扫码付款后即可获取领取密码，密码有效期 30 分钟。</p><div id="payBox"><a id="payLink" class="btn" href="https://qr.alipay.com/2m613738zuny9qcelv3w8c4" target="_blank" rel="noopener" onclick="startPayTimer()" style="display:flex;width:100%;padding:11px;font-size:14px;margin-bottom:12px">去支付宝付款</a><button onclick="waitThenShow()">我已付款，输入领取密码</button><p id="waitMsg" class="small" style="display:none;text-align:center;color:#555"></p></div><div id="passBox" class="hidden"><p class="small" style="margin:0 0 8px">领取密码：<strong>200268</strong></p><p class="small" style="margin:0 0 10px;color:#c0392b">温馨提示：密码仅个人使用，如传播导致封禁 IP 不予处理！！！</p><input id="pass" type="password" inputmode="numeric" required pattern="\s*200268\s*" placeholder="请输入密码" autocomplete="off"><button onclick="unlockSource()">验证并查看订阅</button><p id="error" class="small" style="color:#c0392b"></p></div></div>
 <div class="item hidden" id="sourceBox">
-  <div class="tip">售后 QQ 群：<strong>1141562960</strong>（付款后可加群获取售后支持）</div>
-  <h3>通用视频源订阅（Ree / UZN / MiraPlay 等大多数软件）</h3>
-  <p>复制下方地址，粘贴到支持猫源订阅的客户端。</p>
-  <div class="url" id="mainSource">https://gh-proxy.com/https://raw.githubusercontent.com/mpjyhy-svg/dist/main/index.js.md5</div>
-  <button class="copy" onclick="copyText('mainSource')">复制订阅地址</button>
-  <div class="warn">⚠️ 仅限两台设备使用，超过限制将封禁 IP。添加失败请切换流量或更换网络后重试。</div>
-
-  <h3 style="margin-top:22px">DenPlay / 映匣 专用视频源订阅</h3>
-  <p>仅适用于 DenPlay、映匣。</p>
-  <div class="url" id="denSource">https://raw.githubusercontent.com/mpjyhy-svg/catvod/main/index.js.md5</div>
-  <button class="copy" onclick="copyText('denSource')">复制专用订阅地址</button>
-
-  <h3 style="margin-top:22px">弹幕源</h3>
-  <p>弹幕源每月更换一次，域名失效后请联系群主。</p>
-  <div class="url" id="dm1">https://dm.wodenas.xin/xiatianembydmhh</div>
-  <button class="copy" onclick="copyText('dm1')">复制弹幕源 1</button>
-  <div class="url" id="dm2">https://dm.taotu.ink</div>
-  <button class="copy" onclick="copyText('dm2')">复制弹幕源 2</button>
-
-  <h3 style="margin-top:22px">电视直播源</h3>
-  <div class="url" id="liveSource">http://192.168.100.102:2333/live/ysp/playlist.m3u</div>
-  <button class="copy" onclick="copyText('liveSource')">复制直播源地址</button>
-
-  <p class="small" style="margin-top:16px">请勿将订阅地址转发给未授权人员。</p>
+  <h3>获取订阅</h3>
+  <p>请跳转QQ群 <strong id="qqGroup">1141562960</strong>，备注写进群，附上订单号获取。</p>
+  <button class="copy" onclick="copyText('qqGroup')">复制群号</button>
 </div>
 </section>
 <section id="tutorials"><div class="section-head"><h2>使用教程</h2><p>按客户端实际版本操作</p></div>
@@ -67,14 +46,16 @@ const PAY_URL='https://qr.alipay.com/2m613738zuny9qcelv3w8c4';// 填入你的支
 const TTL=30*60*1000;
 let unlockAt=0;
 function showPassword(){document.getElementById('payBox').classList.add('hidden');document.getElementById('passBox').classList.remove('hidden');document.getElementById('pass').focus();}
-let payStartAt=0,payCheckTimer=null;
-function startPayTimer(){if(!payStartAt)payStartAt=Date.now();}
-function waitThenShow(){const m=document.getElementById('waitMsg');clearTimeout(payCheckTimer);if(!payStartAt){m.style.display='block';m.textContent='请先点击「去支付宝付款」并完成付款，再点击已付款。';return;}const left=30000-(Date.now()-payStartAt);if(left<=0){m.style.display='none';showPassword();return;}m.style.display='block';m.textContent='已记录付款，请等待 '+Math.ceil(left/1000)+' 秒，系统会自动显示密码框。';payCheckTimer=setTimeout(waitThenShow,1000);}
+let payCheckTimer=null;
+const PAY_KEY='payStartAt';
+function getPayStart(){try{const t=+localStorage.getItem(PAY_KEY)||0;if(t&&Date.now()-t>=TTL){localStorage.removeItem(PAY_KEY);return 0;}return t;}catch(e){return 0;}}
+function startPayTimer(){if(!getPayStart()){try{localStorage.setItem(PAY_KEY,String(Date.now()));}catch(e){}}}
+function waitThenShow(){const m=document.getElementById('waitMsg');clearTimeout(payCheckTimer);const start=getPayStart();if(!start){m.style.display='block';m.textContent='请先点击「去支付宝付款」并完成付款，再点击已付款。';return;}const left=30000-(Date.now()-start);if(left<=0){m.style.display='none';showPassword();return;}m.style.display='block';m.textContent='已记录付款，请等待 '+Math.ceil(left/1000)+' 秒，系统会自动显示密码框。';payCheckTimer=setTimeout(waitThenShow,1000);}
 function showSource(){document.getElementById('sourceBox').classList.remove('hidden');document.getElementById('gate').classList.add('hidden');}
-function lockSource(){payStartAt=0;clearTimeout(payCheckTimer);document.getElementById('waitMsg').style.display='none';document.getElementById('sourceBox').classList.add('hidden');document.getElementById('gate').classList.remove('hidden');document.getElementById('payBox').classList.remove('hidden');document.getElementById('passBox').classList.add('hidden');document.getElementById('pass').value='';}
+function lockSource(){clearTimeout(payCheckTimer);document.getElementById('waitMsg').style.display='none';document.getElementById('sourceBox').classList.add('hidden');document.getElementById('gate').classList.remove('hidden');document.getElementById('payBox').classList.remove('hidden');document.getElementById('passBox').classList.add('hidden');document.getElementById('pass').value='';}
 function getUnlockAt(){return unlockAt;}
 function clearUnlock(){unlockAt=0;}
-function unlockSource(){const v=document.getElementById('pass').value.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/\s/g,'');if(v===ACCESS_CODE){unlockAt=Date.now();document.getElementById('error').textContent='';showSource();}else{document.getElementById('error').textContent='密码不正确，请重新输入。';}}
+function unlockSource(){const v=document.getElementById('pass').value.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/\s/g,'');if(v===ACCESS_CODE){unlockAt=Date.now();try{localStorage.removeItem(PAY_KEY);}catch(e){}document.getElementById('error').textContent='';showSource();}else{document.getElementById('error').textContent='密码不正确，请重新输入。';}}
 function checkOnLoad(){clearUnlock();lockSource();}
 function tick(){const t=getUnlockAt();if(t&&Date.now()-t>=TTL){clearUnlock();lockSource();}}
 setInterval(tick,15000);
